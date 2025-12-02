@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% block title %}Edit Task{% endblock %}
+
+{% block content %}
+
+<div class="max-w-xl mx-auto mt-10 bg-base-100 p-8 rounded-xl shadow-xl">
+
+    <h2 class="text-2xl font-bold mb-4">Edit Task</h2>
+
+    <form method="POST" class="grid gap-4">
+        {% csrf_token %}
+
+        <input name="title" class="input input-bordered" value="{{ task.title }}" required />
+
+        <textarea name="description" class="textarea textarea-bordered">{{ task.description }}</textarea>
+
+        <!-- Priority -->
+        <select name="priority" class="select select-bordered">
+            <option {% if task.priority == 'High' %}selected{% endif %}>High</option>
+            <option {% if task.priority == 'Medium' %}selected{% endif %}>Medium</option>
+            <option {% if task.priority == 'Low' %}selected{% endif %}>Low</option>
+        </select>
+
+        <!-- Category -->
+        <select name="category" class="select select-bordered">
+            <option {% if task.category == 'Work' %}selected{% endif %}>Work</option>
+            <option {% if task.category == 'Home' %}selected{% endif %}>Home</option>
+            <option {% if task.category == 'Study' %}selected{% endif %}>Study</option>
+            <option {% if task.category == 'Personal' %}selected{% endif %}>Personal</option>
+        </select>
+
+        <!-- Due Date -->
+        <input type="date" name="due_date" class="input input-bordered" value="{{ task.due_date|date:'Y-m-d' }}" />
+
+        <div class="flex justify-between mt-4">
+            <a href="{% url 'home' %}" class="btn btn-ghost">Cancel</a>
+            <button class="btn btn-success">Save Changes</button>
+        </div>
+    </form>
+
+</div>
+
+{% endblock %}

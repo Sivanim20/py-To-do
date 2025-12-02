@@ -1,0 +1,125 @@
+{% extends 'base.html' %}
+{% block title %}To-Do List{% endblock %}
+
+{% block content %}
+
+<!-- Drawer Layout -->
+<div class="drawer lg:drawer-open">
+    <input id="my-drawer" type="checkbox" class="drawer-toggle" />
+    <div class="drawer-content p-6">
+
+        <!-- Top Bar -->
+        <div class="flex items-center justify-between mb-6">
+            <label for="my-drawer" class="btn btn-primary drawer-button lg:hidden">
+                ☰ Menu
+            </label>
+
+            <h1 class="text-3xl font-bold">My Tasks</h1>
+        </div>
+
+        <!-- Add Task Form -->
+        <form method="POST" class="grid gap-4 bg-base-100 shadow-xl p-6 rounded-xl">
+            {% csrf_token %}
+
+            <input name="title" class="input input-bordered w-full" placeholder="Task title..." required />
+
+            <textarea name="description" class="textarea textarea-bordered" placeholder="Description (optional)"></textarea>
+
+            <!-- Priority -->
+            <select name="priority" class="select select-bordered">
+                <option disabled selected>Priority</option>
+                <option>High</option>
+                <option>Medium</option>
+                <option>Low</option>
+            </select>
+
+            <!-- Category -->
+            <select name="category" class="select select-bordered">
+                <option disabled selected>Category</option>
+                <option>Work</option>
+                <option>Home</option>
+                <option>Study</option>
+                <option>Personal</option>
+            </select>
+
+            <!-- Due Date -->
+            <input type="date" name="due_date" class="input input-bordered" />
+
+            <button class="btn btn-success w-full">Add Task</button>
+        </form>
+
+        <!-- Task List -->
+        <div class="mt-8 grid gap-4">
+
+            {% for task in tasks %}
+            <div class="card bg-base-100 shadow-xl p-5 hover:shadow-2xl transition">
+
+                <div class="flex items-center justify-between">
+                    <!-- Title -->
+                    <h2 class="card-title">
+                        {% if task.completed %}
+                            <span class="line-through opacity-50">{{ task.title }}</span>
+                        {% else %}
+                            {{ task.title }}
+                        {% endif %}
+                    </h2>
+
+                    <!-- Complete Button -->
+                    <form action="{% url 'complete_task' task.id %}" method="POST">
+                        {% csrf_token %}
+                        <button class="btn btn-circle btn-sm {% if task.completed %}btn-success pop{% else %}btn-outline{% endif %}">
+                            ✓
+                        </button>
+                    </form>
+                </div>
+
+                <p class="mt-2 text-sm opacity-70">{{ task.description }}</p>
+
+                <!-- Tags: Priority, Category, Due Date -->
+                <div class="flex gap-3 mt-3 flex-wrap">
+
+                    <!-- Priority Badge -->
+                    <span class="badge 
+                        {% if task.priority == 'High' %}badge-error
+                        {% elif task.priority == 'Medium' %}badge-warning
+                        {% else %}badge-info{% endif %}
+                    ">{{ task.priority }}</span>
+
+                    <!-- Category Badge -->
+                    <span class="badge badge-primary">{{ task.category }}</span>
+
+                    <!-- Due Date -->
+                    {% if task.due_date %}
+                    <span class="badge badge-outline">📅 {{ task.due_date }}</span>
+                    {% endif %}
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="card-actions justify-end mt-4">
+                    <a href="{% url 'edit_task' task.id %}" class="btn btn-warning btn-sm">Edit</a>
+                    <a href="{% url 'delete_task' task.id %}" class="btn btn-error btn-sm">Delete</a>
+                </div>
+            </div>
+            {% empty %}
+            <p class="text-center opacity-70">No tasks yet. Add your first task!</p>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Drawer Menu -->
+    <div class="drawer-side">
+        <label for="my-drawer" class="drawer-overlay"></label>
+        <ul class="menu p-4 w-80 min-h-full bg-base-100 text-base-content">
+
+            <h2 class="text-xl font-bold mb-4">Menu</h2>
+
+            <li><a class="text-lg">Dashboard</a></li>
+            <li><a class="text-lg">Categories</a></li>
+            <li><a class="text-lg">Completed Tasks</a></li>
+            <li><a class="text-lg">Settings</a></li>
+
+        </ul>
+    </div>
+</div>
+
+{% endblock %}
